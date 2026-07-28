@@ -8,6 +8,11 @@
   <meta property="og:title" content="Ripplic">
   <meta property="og:description" content="One source. Every destination, in sync. One-way replication from folders and clouds to S3, R2, Google Drive, Dropbox, and more.">
   <meta property="og:url" content="https://ripplic.app">
+  <link rel="alternate" hreflang="en" href="https://ripplic.app/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ripplic.app/zh/">
+  <link rel="alternate" hreflang="ja" href="https://ripplic.app/ja/">
+  <link rel="alternate" hreflang="ko" href="https://ripplic.app/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://ripplic.app/">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <style>
     :root {
@@ -54,8 +59,12 @@
     nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
     nav .links a { color: var(--muted); text-decoration: none; margin-left: 1.4rem; font-size: 0.92rem; }
     nav .links a:hover { color: var(--accent-deep); }
+    nav .lang { margin-left: 1.4rem; font-size: 0.9rem; color: var(--muted); }
+    nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
+    nav .lang a.active { color: var(--ink); font-weight: 700; }
     @media (max-width: 720px) {
       nav .links a { display: none; }
+      nav .lang { margin-left: 0; }
     }
 
     .hero {
@@ -180,6 +189,38 @@
     }
     footer a { color: var(--accent-deep); text-decoration: none; margin: 0 0.5rem; }
   </style>
+  <script>
+    // Remember an explicit language choice; the root page honours it on
+    // future visits instead of re-guessing from the browser locale.
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest(".lang a");
+      if (!link) return;
+      try { localStorage.setItem("ripplic-lang", link.getAttribute("href")); } catch (e) {}
+    });
+  </script>
+  <script>
+    // First visit only: route to the matching translation. An explicit choice
+    // (stored on click) and ?lang=en both win, so nobody gets trapped.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("lang") === "en") return;
+      var saved = null;
+      try { saved = localStorage.getItem("ripplic-lang"); } catch (e) {}
+      if (saved) {
+        if (saved !== "/") location.replace(saved);
+        return;
+      }
+      var map = [[/^zh/i, "/zh/"], [/^ja/i, "/ja/"], [/^ko/i, "/ko/"]];
+      var langs = navigator.languages && navigator.languages.length
+        ? navigator.languages : [navigator.language || ""];
+      for (var i = 0; i < langs.length; i++) {
+        for (var j = 0; j < map.length; j++) {
+          if (map[j][0].test(langs[i])) { location.replace(map[j][1]); return; }
+        }
+        if (/^en/i.test(langs[i])) return; // English preferred before any match
+      }
+    })();
+  </script>
 </head>
 <body>
   <nav>
@@ -189,6 +230,7 @@
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
       <a href="mailto:support@ripplic.app">Support</a>
+      <span class="lang"><a href="/zh/">中文</a>|<a href="/ja/">日本語</a>|<a href="/ko/">한국어</a>|<a class="active" href="/">EN</a></span>
     </div>
   </nav>
 

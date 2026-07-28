@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ripplic — 폴더를 모든 클라우드로, 단방향 동기화</title>
+  <meta name="description" content="Ripplic은 소스 — 로컬 폴더나 클라우드 — 를 감시하고 모든 변경 사항을 선택한 대상으로 단방향 복제합니다: Amazon S3, Cloudflare R2, Google Cloud Storage, Google Drive, Dropbox, OneDrive.">
+  <meta property="og:title" content="Ripplic">
+  <meta property="og:description" content="하나의 소스, 모든 대상, 언제나 동기화. 폴더와 클라우드에서 S3·R2·Google Drive·Dropbox 등으로 단방향 복제.">
+  <meta property="og:url" content="https://ripplic.app/ko/">
+  <link rel="alternate" hreflang="en" href="https://ripplic.app/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ripplic.app/zh/">
+  <link rel="alternate" hreflang="ja" href="https://ripplic.app/ja/">
+  <link rel="alternate" hreflang="ko" href="https://ripplic.app/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://ripplic.app/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <style>
+    :root {
+      --accent: #4BA3C7;
+      --accent-deep: #1F4A5E;
+      --accent-tint: #D8E8EE;
+      --ink: #1E3440;
+      --muted: #5B7280;
+      --bg: #EFF4F6;
+      --card: #E5EDF1;
+      --border: rgba(31, 74, 94, 0.16);
+      --shadow: 0 24px 80px rgba(30, 52, 64, 0.22);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #4BA3C7;
+        --accent-deep: #7FC4DD;
+        --accent-tint: #1C2E36;
+        --ink: #DCE9EF;
+        --muted: #8AA3AF;
+        --bg: #0E181D;
+        --card: #16232A;
+        --border: rgba(75, 163, 199, 0.2);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      max-width: 1080px; margin: 0 auto; padding: 0.9rem 1.5rem;
+      backdrop-filter: saturate(180%) blur(16px);
+    }
+    nav .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--ink); }
+    nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav .links a { color: var(--muted); text-decoration: none; margin-left: 1.4rem; font-size: 0.92rem; }
+    nav .links a:hover { color: var(--accent-deep); }
+    nav .lang { margin-left: 1.4rem; font-size: 0.9rem; color: var(--muted); }
+    nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
+    nav .lang a.active { color: var(--ink); font-weight: 700; }
+    @media (max-width: 720px) {
+      nav .links a { display: none; }
+      nav .lang { margin-left: 0; }
+    }
+
+    .hero {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 0;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 5.2vw, 3.1rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+      max-width: 860px; margin: 0 auto;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--ink);
+      background: linear-gradient(transparent 58%, rgba(75, 163, 199, 0.55) 58%, rgba(75, 163, 199, 0.55) 94%, transparent 94%);
+      padding: 0 0.06em;
+    }
+    .hero p.sub {
+      color: var(--muted); font-size: 1.12rem; max-width: 760px;
+      margin: 1.2rem auto 0;
+    }
+    @media (max-width: 600px) {
+      .desktop-br { display: none; }
+    }
+    .cta-row { margin-top: 2rem; display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .cta {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--ink); color: var(--bg);
+      padding: 0.85rem 1.5rem; border-radius: 12px;
+      text-decoration: none; font-weight: 600; font-size: 0.98rem;
+      transition: transform 0.15s ease;
+    }
+    .cta:hover { transform: translateY(-1px); }
+    .cta.secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+    .badge {
+      display: inline-block; margin-top: 1.1rem;
+      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--accent-deep); background: var(--accent-tint);
+      border-radius: 999px; padding: 0.3rem 0.9rem;
+    }
+
+    .flow {
+      max-width: 760px; margin: 3.5rem auto 0; padding: 0 1.5rem;
+      position: relative;
+    }
+    .flow::before {
+      content: ""; position: absolute; inset: 12% 6% -4%;
+      background: radial-gradient(60% 60% at 50% 40%, rgba(75, 163, 199, 0.30), transparent 70%);
+      filter: blur(40px); z-index: 0;
+    }
+    .flow svg { position: relative; z-index: 1; width: 100%; height: auto; }
+    .flow text {
+      font-family: "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      fill: var(--ink); font-size: 13px; font-weight: 600;
+    }
+    .flow text.dim { fill: var(--muted); font-weight: 400; font-size: 11.5px; }
+    .flow .box { fill: var(--card); stroke: var(--border); rx: 12; }
+    .flow .arrow { stroke: var(--accent); stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+
+    section.features {
+      max-width: 1080px; margin: 0 auto; padding: 5rem 1.5rem 1rem;
+    }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem;
+    }
+    .feature {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+    }
+    .feature .icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: var(--accent-tint);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.9rem;
+    }
+    .feature .icon svg { width: 22px; height: 22px; stroke: var(--accent-deep); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .feature h3 { font-size: 1.04rem; letter-spacing: -0.01em; margin-bottom: 0.35rem; }
+    .feature p { font-size: 0.94rem; color: var(--muted); }
+
+    section.how {
+      max-width: 880px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    h2.section-title { font-size: 1.9rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; font-weight: 700; }
+    p.section-sub { color: var(--muted); max-width: 540px; margin: 0 auto 2.4rem; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.6rem; text-align: left; }
+    .step .num {
+      font-size: 0.8rem; font-weight: 700; color: var(--accent-deep);
+      background: var(--accent-tint); border-radius: 999px;
+      width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 0.7rem;
+    }
+    .step h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+    .step p { font-size: 0.92rem; color: var(--muted); }
+
+    section.faq { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 2rem; }
+    .faq details {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0.2rem;
+    }
+    .faq summary { cursor: pointer; font-weight: 600; font-size: 1rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq summary::after { content: "+"; color: var(--accent-deep); font-size: 1.3rem; font-weight: 400; }
+    .faq details[open] summary::after { content: "–"; }
+    .faq details p { color: var(--muted); font-size: 0.95rem; padding-top: 0.6rem; }
+
+    .bottom-cta {
+      text-align: center; padding: 4.5rem 1.5rem;
+      background: linear-gradient(180deg, transparent, var(--accent-tint));
+    }
+    .bottom-cta h2 { font-size: 1.7rem; letter-spacing: -0.01em; margin-bottom: 1.4rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.2rem 1.5rem; text-align: center;
+      color: var(--muted); font-size: 0.88rem;
+    }
+    footer a { color: var(--accent-deep); text-decoration: none; margin: 0 0.5rem; }
+  </style>
+  <script>
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest(".lang a");
+      if (!link) return;
+      try { localStorage.setItem("ripplic-lang", link.getAttribute("href")); } catch (e) {}
+    });
+  </script>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/ko/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
+    <div class="links">
+      <a href="#features">기능</a>
+      <a href="#how">작동 방식</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="mailto:support@ripplic.app">지원</a>
+      <span class="lang"><a href="/zh/">中文</a>|<a href="/ja/">日本語</a>|<a class="active" href="/ko/">한국어</a>|<a href="/?lang=en">EN</a></span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>하나의 소스, 모든 대상<br><em>언제나 동기화</em></h1>
+    <p class="sub">Ripplic은 폴더나 클라우드를 감시하고 모든 변경 사항을 단방향으로<br class="desktop-br">선택한 대상에 복제합니다: Amazon S3, Cloudflare R2, Google Drive,<br class="desktop-br">Dropbox, OneDrive, 그리고 모든 S3 호환 스토리지.</p>
+    <div class="cta-row">
+      <a class="cta" href="mailto:hello@ripplic.app?subject=Notify%20me%20about%20Ripplic">출시 알림 받기</a>
+      <a class="cta secondary" href="#how">작동 방식 보기</a>
+    </div>
+    <span class="badge">출시 예정 · FOLDIC 개발자의 신작</span>
+
+    <div class="flow" aria-hidden="true">
+      <svg viewBox="0 0 720 300">
+        <defs>
+          <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+          </marker>
+        </defs>
+        <rect class="box" x="20" y="110" width="180" height="80" rx="12"/>
+        <text x="110" y="145" text-anchor="middle">소스</text>
+        <text class="dim" x="110" y="166" text-anchor="middle">로컬 폴더 · Drive · Dropbox</text>
+        <path class="arrow" d="M210 150 C 300 150, 330 40, 470 40"/>
+        <path class="arrow" d="M210 150 C 300 150, 330 113, 470 113"/>
+        <path class="arrow" d="M210 150 C 300 150, 330 187, 470 187"/>
+        <path class="arrow" d="M210 150 C 300 150, 330 260, 470 260"/>
+        <rect class="box" x="480" y="15" width="220" height="50" rx="12"/>
+        <text x="590" y="45" text-anchor="middle">Amazon S3</text>
+        <rect class="box" x="480" y="88" width="220" height="50" rx="12"/>
+        <text x="590" y="118" text-anchor="middle">Cloudflare R2</text>
+        <rect class="box" x="480" y="162" width="220" height="50" rx="12"/>
+        <text x="590" y="192" text-anchor="middle">Google Drive</text>
+        <rect class="box" x="480" y="235" width="220" height="50" rx="12"/>
+        <text x="590" y="265" text-anchor="middle">Dropbox · OneDrive · …</text>
+      </svg>
+    </div>
+  </header>
+
+  <section class="features" id="features">
+    <div class="features-grid">
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <h3>설계부터 단방향</h3>
+        <p>소스가 유일한 원본입니다. 변경은 밖으로만 흐르고 되돌아오지 않습니다 — 병합 충돌도, 동기화 사고도, 원본을 실수로 덮어쓰는 일도 없습니다.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5M12 5.5A6.5 6.5 0 0 0 5.5 12M12 1.5A10.5 10.5 0 0 1 22.5 12M12 1.5A10.5 10.5 0 0 0 1.5 12"/></svg></div>
+        <h3>실시간 변경 감지</h3>
+        <p>로컬 폴더는 파일 시스템 이벤트로 감시하고, 클라우드는 네이티브 변경 피드를 추적합니다. 새 파일은 몇 초 안에 퍼져 나갑니다 — 야간 스케줄이 아니라.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10M12 3l-3 3M12 3l3 3M4 13v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
+        <h3>여러 클라우드로 팬아웃</h3>
+        <p>하나의 소스, 여러 대상. 같은 폴더를 S3, R2, Google Drive에 동시에 미러링 — 각 사본은 독립적으로 최신 상태를 유지합니다.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M6.5 19a4.5 4.5 0 1 1 .4-8.98 6 6 0 0 1 11.4 1.7A3.5 3.5 0 0 1 17.5 19z"/></svg></div>
+        <h3>클라우드 간 복제</h3>
+        <p>소스가 로컬일 필요는 없습니다. Google Drive를 S3로, Dropbox를 R2로 — 클라우드 데이터의 항상 최신인 독립 사본을 유지하세요.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>프라이버시 우선 설계</h3>
+        <p>전송은 Mac에서 클라우드로 직접 이루어집니다 — 중계 서버가 없습니다. 자격 증명은 macOS 키체인에 보관. 계정도, 분석 도구도 없습니다.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
+        <h3>안전하고 이어받기 가능</h3>
+        <p>기본이 증분 전송: 변경된 것만 전송하고, 중단된 동기화는 중단 지점부터 재개하며, 대상의 파일은 동의 없이 삭제되지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2 class="section-title">세 단계면 끝, 그다음은 자동</h2>
+    <p class="section-sub">파이프라인을 한 번 정의하면 Ripplic이 모든 대상을 최신으로 유지합니다.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>소스 선택</h3>
+        <p>Mac이나 외장 드라이브의 폴더, 또는 Google Drive·Dropbox 같은 클라우드.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>대상 추가</h3>
+        <p>Amazon S3, Cloudflare R2, Google Cloud Storage, Google Drive, Dropbox, OneDrive — 하나든 여러 개든.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>물결처럼 퍼지게</h3>
+        <p>소스의 모든 변경이 자동으로 복제됩니다. 당신은 하던 일을 계속하면 됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2 class="section-title" style="text-align:center">자주 묻는 질문</h2>
+    <details>
+      <summary>양방향 동기화인가요?</summary>
+      <p>아니요 — 그게 핵심입니다. Ripplic은 엄격한 단방향입니다: 소스가 원본이고, 변경은 대상으로만 복제됩니다. 병합 충돌도, "어느 쪽이 맞지?" 하는 모호함도, 대상이 원본을 덮어쓸 위험도 없습니다. 양방향이 필요하다면 서로 다른 폴더 사이에 반대 방향 파이프라인 두 개를 정의할 수 있습니다.</p>
+    </details>
+    <details>
+      <summary>어떤 대상을 지원하나요?</summary>
+      <p>모든 S3 호환 오브젝트 스토리지 — Amazon S3, Cloudflare R2, Google Cloud Storage, MinIO, Backblaze B2 — 그리고 Google Drive, Dropbox, OneDrive.</p>
+    </details>
+    <details>
+      <summary>클라우드를 소스로 쓸 수 있나요?</summary>
+      <p>네. Google Drive, Dropbox, OneDrive는 변경 피드를 제공하므로 소스로도 사용할 수 있습니다 — Google Drive → S3 같은 클라우드 간 복제가 가능합니다.</p>
+    </details>
+    <details>
+      <summary>제 데이터가 Ripplic 서버를 거치나요?</summary>
+      <p>절대 아닙니다. Ripplic에는 서버가 없습니다. 전송은 Mac에서 스토리지 제공자로 직접 이루어지며, 자격 증명은 macOS 키체인에 보관됩니다.</p>
+    </details>
+    <details>
+      <summary>대상의 파일을 삭제하나요?</summary>
+      <p>명시적인 동의 없이는 삭제하지 않습니다. 소스에서 파일이 사라지면 대상의 사본에 플래그가 표시되고 — 남길지 지울지는 당신이 결정합니다.</p>
+    </details>
+    <details>
+      <summary>언제 출시되나요?</summary>
+      <p>Ripplic은 개발 중이며 Mac App Store에 출시될 예정입니다. <a href="mailto:hello@ripplic.app?subject=Notify%20me%20about%20Ripplic">메일을 보내 주시면</a> 출시 시 알려 드립니다.</p>
+    </details>
+  </section>
+
+  <div class="bottom-cta">
+    <h2>당신의 파일을, 있어야 할 모든 곳에.</h2>
+    <a class="cta" href="mailto:hello@ripplic.app?subject=Notify%20me%20about%20Ripplic">출시 알림 받기</a>
+  </div>
+
+  <footer>
+    <p>© 2026 Ripplic · <a href="/privacy/">개인정보 처리방침</a> · <a href="mailto:support@ripplic.app">support@ripplic.app</a> · <a href="https://foldic.app/ko/">Foldic</a> 개발자의 앱</p>
+  </footer>
+</body>
+</html>
