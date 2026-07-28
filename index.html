@@ -63,8 +63,11 @@
     nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
     nav .lang a.active { color: var(--ink); font-weight: 700; }
     @media (max-width: 720px) {
-      nav .links a { display: none; }
+      nav { flex-direction: column; gap: 0.45rem; padding: 0.7rem 1rem 0.65rem; }
+      nav .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem 1rem; }
+      nav .links a { margin-left: 0; font-size: 0.86rem; }
       nav .lang { margin-left: 0; }
+      .hero { padding-top: 2.6rem; }
     }
 
     .hero {
