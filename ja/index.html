@@ -163,6 +163,21 @@
       max-width: 880px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
       text-align: center;
     }
+    section.shots {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .shots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.2rem; text-align: left;
+    }
+    .shot img {
+      display: block; width: 100%; height: auto;
+      border-radius: 10px;
+    }
+    .shot figcaption {
+      margin-top: 0.9rem; font-size: 0.92rem; color: var(--muted);
+    }
     h2.section-title { font-size: 1.9rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; font-weight: 700; }
     p.section-sub { color: var(--muted); max-width: 540px; margin: 0 auto 2.4rem; }
     .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.6rem; text-align: left; }
@@ -211,6 +226,7 @@
     <a class="brand" href="/ja/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
     <div class="links">
       <a href="#features">機能</a>
+      <a href="#shots">画面</a>
       <a href="#how">仕組み</a>
       <a href="#faq">よくある質問</a>
       <a href="mailto:support@ripplic.app">サポート</a>
@@ -285,6 +301,29 @@
         <h3>安全・再開可能</h3>
         <p>差分だけを転送し、中断しても続きから再開。宛先のファイルはあなたの許可なしに削除されません。</p>
       </div>
+    </div>
+  </section>
+
+  <section class="shots" id="shots">
+    <h2 class="section-title">スクリーンショット</h2>
+    <p class="section-sub">ひとつのウィンドウですべてのパイプラインを管理。新しいパイプラインの追加はフォーム一枚で完了します。</p>
+    <div class="shots-grid">
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/pipelines.webp" type="image/webp">
+          <img src="/shots/pipelines.png" width="1600" height="1159" loading="lazy" decoding="async"
+               alt="Ripplic のメインウィンドウ。4 本のパイプライン macmini-minio、CloudFlare、AWS Taipei Region、AWS US East 1 が一覧表示され、それぞれ同期の進捗、転送速度、残り時間が確認できる。">
+        </picture>
+        <figcaption>すべてのパイプラインを一覧で把握。それぞれの進捗と転送速度をひと目で確認。</figcaption>
+      </figure>
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/add-pipeline.webp" type="image/webp">
+          <img src="/shots/add-pipeline.png" width="1600" height="1365" loading="lazy" decoding="async"
+               alt="Ripplic のパイプライン追加シート。上部でソースフォルダを選び、下部で S3 互換の宛先の Endpoint、Region、Bucket、アクセスキーを入力。シークレットキーは macOS キーチェーンにのみ保存される旨の注記付き。">
+        </picture>
+        <figcaption>フォルダを選び、S3 互換の宛先を入力するだけ — シークレットキーは macOS キーチェーンにのみ保存されます。</figcaption>
+      </figure>
     </div>
   </section>
 

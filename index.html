@@ -164,6 +164,21 @@
       max-width: 880px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
       text-align: center;
     }
+    section.shots {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .shots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.2rem; text-align: left;
+    }
+    .shot img {
+      display: block; width: 100%; height: auto;
+      border-radius: 10px;
+    }
+    .shot figcaption {
+      margin-top: 0.9rem; font-size: 0.92rem; color: var(--muted);
+    }
     h2.section-title { font-family: "New York", Georgia, "Times New Roman", serif; font-size: 2rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
     p.section-sub { color: var(--muted); max-width: 540px; margin: 0 auto 2.4rem; }
     .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.6rem; text-align: left; }
@@ -237,6 +252,7 @@
     <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#shots">Screenshots</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
       <a href="mailto:support@ripplic.app">Support</a>
@@ -314,6 +330,29 @@
         <h3>Safe and resumable</h3>
         <p>Incremental by default: only changes are transferred, interrupted syncs pick up where they left off, and nothing at the destination is deleted without your say-so.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="shots" id="shots">
+    <h2 class="section-title">Screenshots</h2>
+    <p class="section-sub">One window manages every pipeline, and setting up a new one takes a single form.</p>
+    <div class="shots-grid">
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/pipelines.webp" type="image/webp">
+          <img src="/shots/pipelines.png" width="1600" height="1159" loading="lazy" decoding="async"
+               alt="Ripplic's main window, listing four pipelines: macmini-minio, CloudFlare, AWS Taipei Region, AWS US East 1, each showing sync progress, transfer speed and time remaining.">
+        </picture>
+        <figcaption>Every pipeline at a glance, each with its own progress and transfer speed.</figcaption>
+      </figure>
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/add-pipeline.webp" type="image/webp">
+          <img src="/shots/add-pipeline.png" width="1600" height="1365" loading="lazy" decoding="async"
+               alt="Ripplic's Add Pipeline sheet: choose a source folder at the top, then fill in the S3-compatible destination's endpoint, region, bucket and access keys, with a note that the secret key is stored only in the macOS Keychain.">
+        </picture>
+        <figcaption>Pick a folder, fill in an S3-compatible destination — the secret key lives only in the macOS Keychain.</figcaption>
+      </figure>
     </div>
   </section>
 
