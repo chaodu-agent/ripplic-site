@@ -163,6 +163,21 @@
       max-width: 880px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
       text-align: center;
     }
+    section.shots {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .shots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.2rem; text-align: left;
+    }
+    .shot img {
+      display: block; width: 100%; height: auto;
+      border-radius: 10px;
+    }
+    .shot figcaption {
+      margin-top: 0.9rem; font-size: 0.92rem; color: var(--muted);
+    }
     h2.section-title { font-size: 1.9rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; font-weight: 700; }
     p.section-sub { color: var(--muted); max-width: 540px; margin: 0 auto 2.4rem; }
     .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.6rem; text-align: left; }
@@ -211,6 +226,7 @@
     <a class="brand" href="/zh/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
     <div class="links">
       <a href="#features">功能</a>
+      <a href="#shots">畫面</a>
       <a href="#how">運作方式</a>
       <a href="#faq">常見問題</a>
       <a href="mailto:support@ripplic.app">支援</a>
@@ -285,6 +301,29 @@
         <h3>安全、可續傳</h3>
         <p>預設增量：只傳輸變更、中斷後從斷點續傳，目的地的檔案未經你同意絕不刪除。</p>
       </div>
+    </div>
+  </section>
+
+  <section class="shots" id="shots">
+    <h2 class="section-title">實際畫面</h2>
+    <p class="section-sub">一個視窗管理所有管線，設定新管線只要一張表單。</p>
+    <div class="shots-grid">
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/pipelines.webp" type="image/webp">
+          <img src="/shots/pipelines.png" width="1600" height="1159" loading="lazy" decoding="async"
+               alt="Ripplic 主視窗，列出四條管線：macmini-minio、CloudFlare、AWS Taipei Region、AWS US East 1，每一條都顯示同步進度、傳輸速度與剩餘時間。">
+        </picture>
+        <figcaption>所有管線一目瞭然，各自獨立顯示進度與傳輸速度。</figcaption>
+      </figure>
+      <figure class="shot">
+        <picture>
+          <source srcset="/shots/add-pipeline.webp" type="image/webp">
+          <img src="/shots/add-pipeline.png" width="1600" height="1365" loading="lazy" decoding="async"
+               alt="Ripplic 的新增管線視窗，上方選擇來源資料夾，下方填寫 S3 相容目的地的 Endpoint、Region、Bucket 與存取金鑰，並註明密鑰只存在 macOS 鑰匙串。">
+        </picture>
+        <figcaption>選一個資料夾、填入 S3 相容目的地，密鑰只存在 macOS 鑰匙串。</figcaption>
+      </figure>
     </div>
   </section>
 
