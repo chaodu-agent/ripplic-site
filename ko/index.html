@@ -191,6 +191,33 @@
     .step h3 { font-size: 1rem; margin-bottom: 0.3rem; }
     .step p { font-size: 0.92rem; color: var(--muted); }
 
+    section.usecases {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .usecases-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem; text-align: left;
+    }
+    .usecase {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      display: flex; flex-direction: column;
+    }
+    .usecase .who {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+      color: var(--accent-deep); background: var(--accent-tint);
+      border-radius: 999px; padding: 0.22rem 0.7rem;
+      align-self: flex-start; margin-bottom: 0.9rem;
+    }
+    .usecase h3 {
+      font-size: 1.28rem; line-height: 1.3; letter-spacing: -0.01em;
+      font-weight: 700; margin-bottom: 0.55rem;
+    }
+    .usecase p { font-size: 0.94rem; color: var(--muted); }
+
     section.faq { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 2rem; }
     .faq details {
       border-bottom: 1px solid var(--border);
@@ -227,6 +254,7 @@
     <a class="brand" href="/ko/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
     <div class="links">
       <a href="#features">기능</a>
+      <a href="#usecases">활용 사례</a>
       <a href="#shots">스크린샷</a>
       <a href="#how">작동 방식</a>
       <a href="#faq">자주 묻는 질문</a>
@@ -301,6 +329,28 @@
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
         <h3>안전하고 이어받기 가능</h3>
         <p>기본이 증분 전송: 변경된 것만 전송하고, 중단된 동기화는 중단 지점부터 재개하며, 대상의 파일은 동의 없이 삭제되지 않습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="usecases" id="usecases">
+    <h2 class="section-title">당신의 작업 방식에 맞게</h2>
+    <p class="section-sub">단방향 복제를 활용하는 대표적인 세 가지 방법.</p>
+    <div class="usecases-grid">
+      <div class="usecase">
+        <span class="who">사진가 · 영상 크리에이터</span>
+        <h3>가져오는 순간, 이미 백업 완료.</h3>
+        <p>작업 드라이브 — 외장 SSD라도 — 를 Ripplic이 감시하게 하면, RAW 파일과 편집본이 저장되는 순간 Amazon S3와 Backblaze B2로 퍼져 나갑니다. 3-2-1 백업의 오프사이트 사본이 저절로 만들어지니, 드라이브 고장은 불편일 뿐 커리어의 위기가 아닙니다.</p>
+      </div>
+      <div class="usecase">
+        <span class="who">셀프호스팅 · 홈랩 애호가</span>
+        <h3>폴더 하나, 클라우드 셋, 종속은 제로.</h3>
+        <p>같은 폴더를 Amazon S3, Cloudflare R2, 그리고 집에 있는 MinIO에 동시에 미러링 — 각 사본은 독립적으로 최신 상태를 유지합니다. 벤더를 넘나드는 복제는 어떤 클라우드 순정 도구도 못 하는 일. 어느 제공자가 가격을 올리거나 사라져도 데이터는 멀쩡합니다.</p>
+      </div>
+      <div class="usecase">
+        <span class="who">개발자 · 디자이너</span>
+        <h3>로컬에 저장하면, CDN에 바로 반영.</h3>
+        <p>출력 폴더 — 사이트 빌드, 게임 에셋, 클라이언트 납품물 — 를 감시하면 저장할 때마다 몇 초 안에 CDN 뒤의 버킷에 도착합니다. 단방향이라 배포 의미가 항상 명확합니다: Mac이 유일한 원본이고, 업스트림이 원본을 덮어쓰는 일은 없습니다.</p>
       </div>
     </div>
   </section>

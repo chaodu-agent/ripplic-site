@@ -191,6 +191,35 @@
     .step h3 { font-size: 1rem; margin-bottom: 0.3rem; }
     .step p { font-size: 0.92rem; color: var(--muted); }
 
+    section.usecases {
+      max-width: 1080px; margin: 0 auto; padding: 4.5rem 1.5rem 1rem;
+      text-align: center;
+    }
+    .usecases-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.1rem; text-align: left;
+    }
+    .usecase {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      display: flex; flex-direction: column;
+    }
+    .usecase .who {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent-deep); background: var(--accent-tint);
+      border-radius: 999px; padding: 0.22rem 0.7rem;
+      align-self: flex-start; margin-bottom: 0.9rem;
+    }
+    .usecase h3 {
+      font-family: "New York", Georgia, "Times New Roman", serif;
+      font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.01em;
+      margin-bottom: 0.55rem;
+    }
+    .usecase p { font-size: 0.94rem; color: var(--muted); }
+
     section.faq { max-width: 720px; margin: 0 auto; padding: 4.5rem 1.5rem 2rem; }
     .faq details {
       border-bottom: 1px solid var(--border);
@@ -252,6 +281,7 @@
     <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">Ripplic</a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#usecases">Use cases</a>
       <a href="#shots">Screenshots</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
@@ -329,6 +359,28 @@
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></div>
         <h3>Safe and resumable</h3>
         <p>Incremental by default: only changes are transferred, interrupted syncs pick up where they left off, and nothing at the destination is deleted without your say-so.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="usecases" id="usecases">
+    <h2 class="section-title">Built for the way you work</h2>
+    <p class="section-sub">Three ways people put one-way replication to work.</p>
+    <div class="usecases-grid">
+      <div class="usecase">
+        <span class="who">Photographers &amp; filmmakers</span>
+        <h3>Import your shoot. It's already backed up.</h3>
+        <p>Point Ripplic at your working drive — even an external SSD — and every RAW file and cut ripples to Amazon S3 and Backblaze B2 the moment it lands. The off-site copies of your 3-2-1 backup happen on their own, so a failed drive is an inconvenience, not a career event.</p>
+      </div>
+      <div class="usecase">
+        <span class="who">Self-hosters &amp; tinkerers</span>
+        <h3>One folder. Three clouds. Zero lock-in.</h3>
+        <p>Mirror the same folder to Amazon S3, Cloudflare R2, and the MinIO box in your closet — at the same time, kept current independently. No native cloud tool replicates across vendors; Ripplic does it from one window. Any provider can raise prices or vanish, and your data doesn't care.</p>
+      </div>
+      <div class="usecase">
+        <span class="who">Developers &amp; designers</span>
+        <h3>Save locally. It's live on your CDN.</h3>
+        <p>Watch your output folder — site builds, game assets, client deliverables — and every save lands on the bucket behind your CDN within moments. One-way means publishing stays unambiguous: your Mac is the source of truth, and nothing upstream ever overwrites your originals.</p>
       </div>
     </div>
   </section>
