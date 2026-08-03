@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Drive をソースに：クラウド間同期</title>
+  <meta name="description" content="パイプラインの起点が初めて Mac の外へ。Google Drive → S3、R2、あるいは別の Drive——ファイルはあなたの Mac を経由して直接流れ、間にサーバーは一切ありません。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Google Drive をソースに：クラウド間同期">
+  <meta property="og:description" content="パイプラインの起点が初めて Mac の外へ。Google Drive → S3、R2、あるいは別の Drive——ファイルはあなたの Mac を経由して直接流れ、間にサーバーは一切ありません。">
+  <meta property="og:url" content="https://ripplic.app/ja/notes/google-drive-as-a-source/">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <link rel="alternate" hreflang="en" href="https://ripplic.app/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ripplic.app/zh/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="ja" href="https://ripplic.app/ja/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="ko" href="https://ripplic.app/ko/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="x-default" href="https://ripplic.app/notes/google-drive-as-a-source/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <style>
+    :root {
+      --accent: #4BA3C7; --accent-deep: #1F4A5E; --accent-tint: #D8E8EE;
+      --ink: #1E3440; --muted: #5B7280; --bg: #EFF4F6; --card: #E5EDF1;
+      --border: rgba(31, 74, 94, 0.16);
+      --font-body: "Hiragino Sans", "SF Pro JP", -apple-system, BlinkMacSystemFont, "Yu Gothic UI", "Meiryo", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #4BA3C7; --accent-deep: #7FC4DD; --accent-tint: #1C2E36;
+        --ink: #DCE9EF; --muted: #8AA3AF; --bg: #0E181D; --card: #16232A;
+        --border: rgba(75, 163, 199, 0.2);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body);
+      color: var(--ink); background: var(--bg); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    nav { display: flex; align-items: center; justify-content: space-between;
+      max-width: 720px; margin: 0 auto; padding: 0.9rem 1.5rem; }
+    nav .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem;
+      text-decoration: none; color: var(--ink); }
+    nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav .lang { font-size: 0.9rem; color: var(--muted); }
+    nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
+    nav .lang a.active { color: var(--ink); font-weight: 700; }
+    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+    .backlink { display: inline-block; margin-bottom: 1.6rem; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+    .backlink:hover { color: var(--accent-deep); }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0.7rem 0 2.2rem; }
+    article h2 { font-size: 1.45rem; margin: 2.4rem 0 0.8rem; }
+    article p { margin: 1rem 0; }
+    article strong { font-weight: 700; }
+    article ul { margin: 1rem 0 1rem 1.3rem; }
+    article li { margin: 0.4rem 0; }
+    article img { max-width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); margin: 1.5rem 0 0.4rem; }
+    article .cap { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 1.4rem; }
+    article pre { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1rem 1.2rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.6; margin: 1.2rem 0;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+    article code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.92em;
+      background: var(--card); border-radius: 5px; padding: 0.1em 0.35em; }
+    article pre code { background: none; padding: 0; }
+    footer { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/ja/"><img src="/icon.svg" alt=""> Ripplic</a>
+  <span class="lang"><a href="/notes/google-drive-as-a-source/">EN</a>｜<a href="/zh/notes/google-drive-as-a-source/">中文</a>｜<a href="/ja/notes/google-drive-as-a-source/" class="active">日本語</a>｜<a href="/ko/notes/google-drive-as-a-source/">한국어</a></span>
+</nav>
+<main>
+  <a class="backlink" href="/ja/notes/">← ノート</a>
+  <h1>Google Drive をソースに：クラウド間同期</h1>
+  <p class="meta">2026 年 8 月 · Ripplic 開発ノート</p>
+  <article>
+    <p>これまで、Ripplic のパイプラインはすべてローカルフォルダから始まっていました。FSEvents がフォルダを見張り、あらゆる変更を選んだ宛先へ一方向にレプリケーションする——次のアップデートで、この起点がクラウドに移ります。<strong>Google Drive がソースになれる</strong>ようになりました。</p>
+    <pre><code>Google Drive ──▶ Cloudflare R2
+             ──▶ Amazon S3 / MinIO / B2 / GCS（S3 互換ストレージすべて）
+             ──▶ 別の Google Drive</code></pre>
+    <p>ファイルは Drive から宛先へ直接流れます。間にサーバーは存在しません——あなたの Mac が唯一の経路で、認証情報は macOS のキーチェーンから一歩も外に出ません。これは Ripplic が初日から掲げてきた約束であり、クラウドソースでも曲げません。</p>
+    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic のパイプライン一覧：Google Drive ソースのパイプラインが 15.5 MB/s で Cloudflare R2 へ転送中。S3、MinIO、Drive 宛先のパイプラインも並ぶ">
+    <p class="cap">3 番目のパイプラインが Google Drive のフォルダから読み取り、Cloudflare R2 へレプリケーション中（15.5 MB/s）。各パイプラインは独立していて、遅い宛先が他を止めることはありません。</p>
+
+    <h2>サーバーなしで変更を検知する</h2>
+    <p>ローカルフォルダはイベントをアプリに push できますが、クラウドはできません。Google の push 通知には公開 HTTPS エンドポイント、つまりサーバーが必要だからです。Ripplic はサーバーを持たないので、Drive が提供するもう一つの仕組みを使います：<code>changes.list</code> デルタフィードです。</p>
+    <p>Google のサーバーは、あなたの Drive で起きたすべての変更のジャーナルを保持しています。Ripplic はそのジャーナルへのカーソルを持ち、30 秒ごとに「ここから何が起きた？」と尋ねます。答えは変更リストと新しいカーソル。カーソルはディスクに保存されるので、アプリを再起動してもフィードは中断した正確な位置から再開します——再スキャンは不要です。</p>
+    <p>この設計をスケールさせる性質はこれです：<strong>静かなポーリング 1 回のコストは、Drive の大きさと完全に無関係</strong>。フォルダに 100 ファイルあろうと 10 万ファイルあろうと、小さな HTTPS リクエスト 1 つ。変更があったときのコストは変更の数に比例し、ツリー全体のサイズには決して比例しません。</p>
+
+    <h2>イベントは事実ではなくヒント</h2>
+    <p>Ripplic のエンジンは、あらゆる変更イベントを<em>ヒント</em>として扱います。検証する価値はあるが、鵜呑みにして動くことはない。ヒントされたパスは Drive の実際のメタデータとローカルインデックスに照合されてから、初めて転送が始まります。イベントの欠落も重複も順序の乱れも——すべて無害です。定期的なフルスキャンがすべてを裏支えし、正確性が個々のイベントの捕捉に依存することはありません。</p>
+    <p>厄介なケースにもきれいな答えが出ます。Drive でファイル名を変えると、旧パス（削除ポリシーに従って処理——デフォルトはフラグのみ、あなたの許可なしに何も削除されません）と新パスの両方がヒントされます。<em>フォルダ</em>の名前変更は配下のすべてのパスを変えるので、エンジンはツリー全体の再スキャンにフォールバックします——エラーではなく、優雅な縮退です。</p>
+
+    <h2>変わっていないファイルは 1 バイトもダウンロードしない</h2>
+    <p>Drive はファイルごとのメタデータに MD5 チェックサムとサイズを含めて返します。Ripplic はそれをインデックスと比較して変更を判定します——「実は同一だった」と確かめるためだけに中身をダウンロードすることはありません。実際に転送するときはチャンク単位でストリームするので、20 GB の動画も 2 KB のメモも、メモリ使用量は同じくフラットです。</p>
+
+    <h2>読み取り専用であることが設計</h2>
+    <p>Drive を<strong>宛先</strong>として接続するときの権限は <code>drive.file</code>——Ripplic は自分が作ったファイルにしか触れません。ソースは逆の問題で、既存のファイルが見えなければならないため <code>drive.readonly</code> を求めます。要は「読み取り<em>専用</em>」：Ripplic のソースに書き込みが起きることはありません。一方向は一方向です。ソースが机の上のフォルダでも、クラウドの Drive でも。</p>
+    <p>正直な制限をひとつ：Google ドキュメント・スプレッドシート・スライドにはレプリケーションできるファイルバイトがありません——クラウド文書としてのみ存在します。Ripplic は近似品をエクスポートするのではなく、スキップする道を選びました。</p>
+
+    <h2>リリース時期</h2>
+    <p>ソースとしての Google Drive は現在テスト中で、次のアップデートで登場します。既存のソース（ローカルフォルダ・外付けドライブ）と宛先はそのまま。Dropbox と OneDrive も同じ設計図に従います——エンジンはもともと「デルタフィード」を母語として育っているので。</p>
+  </article>
+</main>
+<footer>© 2026 Ripplic · <a href="/privacy/">プライバシー</a> · <a href="mailto:support@ripplic.app">support@ripplic.app</a> · <a href="https://foldic.app">Foldic</a> の開発者より</footer>
+</body>
+</html>
