@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ripplic — Notes</title>
+  <meta name="description" content="Development notes from building Ripplic: one-way replication pipelines from your folders and clouds to the storage you own.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ripplic — Notes">
+  <meta property="og:description" content="Development notes from building Ripplic: one-way replication pipelines from your folders and clouds to the storage you own.">
+  <meta property="og:url" content="https://ripplic.app/notes/">
+  <meta property="og:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <link rel="alternate" hreflang="en" href="https://ripplic.app/notes/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ripplic.app/zh/notes/">
+  <link rel="alternate" hreflang="ja" href="https://ripplic.app/ja/notes/">
+  <link rel="alternate" hreflang="ko" href="https://ripplic.app/ko/notes/">
+  <link rel="alternate" hreflang="x-default" href="https://ripplic.app/notes/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <style>
+    :root {
+      --accent: #4BA3C7; --accent-deep: #1F4A5E; --accent-tint: #D8E8EE;
+      --ink: #1E3440; --muted: #5B7280; --bg: #EFF4F6; --card: #E5EDF1;
+      --border: rgba(31, 74, 94, 0.16);
+      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #4BA3C7; --accent-deep: #7FC4DD; --accent-tint: #1C2E36;
+        --ink: #DCE9EF; --muted: #8AA3AF; --bg: #0E181D; --card: #16232A;
+        --border: rgba(75, 163, 199, 0.2);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body);
+      color: var(--ink); background: var(--bg); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    nav { display: flex; align-items: center; justify-content: space-between;
+      max-width: 720px; margin: 0 auto; padding: 0.9rem 1.5rem; }
+    nav .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem;
+      text-decoration: none; color: var(--ink); }
+    nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav .lang { font-size: 0.9rem; color: var(--muted); }
+    nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
+    nav .lang a.active { color: var(--ink); font-weight: 700; }
+    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 700; }
+    .note-list { list-style: none; margin-top: 2rem; }
+    .note-list li { border-top: 1px solid var(--border); padding: 1.4rem 0; }
+    .note-list a { text-decoration: none; color: var(--ink); }
+    .note-list .t { font-size: 1.35rem; font-weight: 700; }
+    .note-list .t:hover { color: var(--accent-deep); }
+    .note-list .d { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .note-list .s { color: var(--muted); margin-top: 0.45rem; font-size: 0.98rem; }
+    footer { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/icon.svg" alt=""> Ripplic</a>
+  <span class="lang"><a href="/notes/" class="active">EN</a>｜<a href="/zh/notes/">中文</a>｜<a href="/ja/notes/">日本語</a>｜<a href="/ko/notes/">한국어</a></span>
+</nav>
+<main>
+  <h1>Notes</h1>
+  <ul class="note-list">
+    <li>
+      <a href="/notes/google-drive-as-a-source/">
+        <div class="t">Google Drive as a source: cloud-to-cloud sync</div>
+        <div class="d">August 2026 · Ripplic dev notes</div>
+        <div class="s">Pipelines can now start in the cloud. Google Drive → S3, R2, or another Drive — replicated straight through your Mac, with no servers in between.</div>
+      </a>
+    </li>
+  </ul>
+</main>
+<footer>© 2026 Ripplic · <a href="/privacy/">Privacy</a> · <a href="mailto:support@ripplic.app">support@ripplic.app</a> · From the maker of <a href="https://foldic.app">Foldic</a></footer>
+</body>
+</html>

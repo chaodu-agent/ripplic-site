@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Google Drive as a source: cloud-to-cloud sync</title>
+  <meta name="description" content="Pipelines can now start in the cloud. Google Drive → S3, R2, or another Drive — replicated straight through your Mac, with no servers in between.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Google Drive as a source: cloud-to-cloud sync">
+  <meta property="og:description" content="Pipelines can now start in the cloud. Google Drive → S3, R2, or another Drive — replicated straight through your Mac, with no servers in between.">
+  <meta property="og:url" content="https://ripplic.app/notes/google-drive-as-a-source/">
+  <meta property="og:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ripplic.app/notes/google-drive-as-a-source/og-card.png">
+  <link rel="alternate" hreflang="en" href="https://ripplic.app/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://ripplic.app/zh/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="ja" href="https://ripplic.app/ja/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="ko" href="https://ripplic.app/ko/notes/google-drive-as-a-source/">
+  <link rel="alternate" hreflang="x-default" href="https://ripplic.app/notes/google-drive-as-a-source/">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <style>
+    :root {
+      --accent: #4BA3C7; --accent-deep: #1F4A5E; --accent-tint: #D8E8EE;
+      --ink: #1E3440; --muted: #5B7280; --bg: #EFF4F6; --card: #E5EDF1;
+      --border: rgba(31, 74, 94, 0.16);
+      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --accent: #4BA3C7; --accent-deep: #7FC4DD; --accent-tint: #1C2E36;
+        --ink: #DCE9EF; --muted: #8AA3AF; --bg: #0E181D; --card: #16232A;
+        --border: rgba(75, 163, 199, 0.2);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body);
+      color: var(--ink); background: var(--bg); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    nav { display: flex; align-items: center; justify-content: space-between;
+      max-width: 720px; margin: 0 auto; padding: 0.9rem 1.5rem; }
+    nav .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.05rem;
+      text-decoration: none; color: var(--ink); }
+    nav .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav .lang { font-size: 0.9rem; color: var(--muted); }
+    nav .lang a { margin: 0 0.15rem; text-decoration: none; color: var(--muted); }
+    nav .lang a.active { color: var(--ink); font-weight: 700; }
+    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+    .backlink { display: inline-block; margin-bottom: 1.6rem; color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+    .backlink:hover { color: var(--accent-deep); }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.18; letter-spacing: -0.02em; font-weight: 700; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin: 0.7rem 0 2.2rem; }
+    article h2 { font-size: 1.45rem; margin: 2.4rem 0 0.8rem; }
+    article p { margin: 1rem 0; }
+    article strong { font-weight: 700; }
+    article ul { margin: 1rem 0 1rem 1.3rem; }
+    article li { margin: 0.4rem 0; }
+    article img { max-width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); margin: 1.5rem 0 0.4rem; }
+    article .cap { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 1.4rem; }
+    article pre { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1rem 1.2rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.6; margin: 1.2rem 0;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+    article code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.92em;
+      background: var(--card); border-radius: 5px; padding: 0.1em 0.35em; }
+    article pre code { background: none; padding: 0; }
+    footer { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem; }
+    footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/"><img src="/icon.svg" alt=""> Ripplic</a>
+  <span class="lang"><a href="/notes/google-drive-as-a-source/" class="active">EN</a>｜<a href="/zh/notes/google-drive-as-a-source/">中文</a>｜<a href="/ja/notes/google-drive-as-a-source/">日本語</a>｜<a href="/ko/notes/google-drive-as-a-source/">한국어</a></span>
+</nav>
+<main>
+  <a class="backlink" href="/notes/">← Notes</a>
+  <h1>Google Drive as a source: cloud-to-cloud sync</h1>
+  <p class="meta">August 2026 · Ripplic dev notes</p>
+  <article>
+    <p>Until now, every Ripplic pipeline started at a local folder: FSEvents watches it, and every change replicates one-way to the destinations you choose. The next update moves the starting point into the cloud — <strong>Google Drive can be a source</strong>.</p>
+    <pre><code>Google Drive ──▶ Cloudflare R2
+             ──▶ Amazon S3 / MinIO / B2 / GCS (any S3-compatible)
+             ──▶ another Google Drive</code></pre>
+    <p>Files flow from Drive directly to your destinations. There is no server in the middle — your Mac is the only conduit, and credentials never leave the macOS Keychain. That has been Ripplic's promise from day one, and cloud sources don't bend it.</p>
+    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic pipeline list: a Google Drive source pipeline mid-transfer to Cloudflare R2 at 15.5 MB/s, alongside S3, MinIO and Drive destination pipelines">
+    <p class="cap">The third pipeline reads from a Google Drive folder and replicates to Cloudflare R2 — mid-transfer at 15.5 MB/s. Each pipeline stays independent; a slow destination never blocks the others.</p>
+
+    <h2>Detecting changes without a server</h2>
+    <p>A local folder can push events to the app. A cloud can't — Google's push notifications require a public HTTPS endpoint, which means running a server. Ripplic doesn't do servers, so it uses the other primitive Drive offers: the <code>changes.list</code> delta feed.</p>
+    <p>Google's servers keep a journal of everything that changes in your Drive. Ripplic holds a cursor into that journal and asks, every 30 seconds, "what happened since here?" The answer is the change list — and a new cursor, which persists on disk so the feed resumes exactly where it left off after a relaunch, with no rescan.</p>
+    <p>The property that makes this scale: <strong>a quiet poll costs the same regardless of how big your Drive is</strong>. One small HTTPS request, whether the folder holds a hundred files or a hundred thousand. When something does change, the cost is proportional to the number of changes — never to the size of the tree.</p>
+
+    <h2>Events are hints, not facts</h2>
+    <p>Ripplic's engine treats every change event as a <em>hint</em>: something worth verifying, never something to act on blindly. Each hinted path is checked against Drive's actual metadata and the pipeline's local index before any transfer starts. Dropped events, duplicated events, out-of-order events — all harmless. A periodic full comparison backstops everything, so correctness never depends on catching every event.</p>
+    <p>This also gives clean answers for the messy cases: a file renamed in Drive hints both the old path (handled by your delete policy — flag-only by default, nothing is ever deleted without your say-so) and the new one. A <em>folder</em> rename shifts every path underneath it, so the engine falls back to a full re-scan of the tree — graceful degradation, not an error.</p>
+
+    <h2>Nothing downloads unless it actually changed</h2>
+    <p>Drive reports an MD5 checksum and size with every file's metadata. Ripplic compares those against its index to decide what changed — no content ever downloads just to find out it was identical. When a file does need to move, it streams in bounded chunks, so a 20 GB video and a 2 KB note get the same, flat memory footprint.</p>
+
+    <h2>Read-only by design</h2>
+    <p>Connecting Drive as a destination asks for <code>drive.file</code> — Ripplic can only touch files it created itself. A source is the opposite problem: it must see your existing files, so it asks for <code>drive.readonly</code>. Read-<em>only</em> is the point: a Ripplic source is never written to. One-way means one-way, whether the source is a folder on your desk or a Drive in the cloud.</p>
+    <p>One honest limitation: Google Docs, Sheets and Slides have no file bytes to replicate — they exist only as cloud documents. Ripplic skips them rather than exporting approximations.</p>
+
+    <h2>When it ships</h2>
+    <p>Google Drive as a source is in testing now and arrives in an upcoming update, alongside the current sources (local folders and external drives) and destinations. Dropbox and OneDrive follow the same blueprint — the engine already speaks "delta feed" natively.</p>
+  </article>
+</main>
+<footer>© 2026 Ripplic · <a href="/privacy/">Privacy</a> · <a href="mailto:support@ripplic.app">support@ripplic.app</a> · From the maker of <a href="https://foldic.app">Foldic</a></footer>
+</body>
+</html>
