@@ -100,6 +100,11 @@
     <p>Then the delta feed resumes from its saved cursor, and Google replays everything since. Most of it was already handled by the comparison — and that's fine, because duplicate hints are harmless by design. If the pause was so long that Google expired the cursor entirely, the source simply takes a fresh one and asks for another full pass. Graceful degradation, not an error.</p>
     <p>One detail makes this crash-proof: the cursor only persists <em>after</em> its batch is fully processed. If the catch-up itself gets interrupted, the next launch resumes from the last completed position. Nothing is ever skipped.</p>
 
+    <h2>What about drift?</h2>
+    <p>There's another way things go stale: someone bypasses Ripplic and touches the destination directly — deleting a few objects in the S3 console, say. Day-to-day reconciliation compares the source against the local index and deliberately doesn't audit the destination on every pass, so this kind of drift is normally invisible. For it, Ripplic has a separate audit path: "Verify Destination Now" in the pipeline menu, plus an automatic audit when a pipeline is re-enabled.</p>
+    <p>The audit is simple: for every file the index believes is synced, confirm the object still exists at the destination and its size still matches. Anything missing or mismatched gets its sync state cleared — and the next pass re-uploads <strong>exactly the damaged files</strong>, nothing else. Repair always flows from the source outward; the destination's state is never written back. One-way is the iron rule, and drift repair is no exception.</p>
+    <p>Today the audit verifies existence and size; next up, it will lean on the block-level hashes Ripplic already keeps to compare content directly, plus scheduled audits (daily or weekly, run while idle). The goal stays the same: you shouldn't have to trust that nobody touched the destination — one click should prove it.</p>
+
     <h2>Nothing downloads unless it actually changed</h2>
     <p>Drive reports an MD5 checksum and size with every file's metadata. Ripplic compares those against its index to decide what changed — no content ever downloads just to find out it was identical. When a file does need to move, it streams in bounded chunks, so a 20 GB video and a 2 KB note get the same, flat memory footprint.</p>
 
