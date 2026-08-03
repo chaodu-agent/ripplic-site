@@ -84,8 +84,8 @@
              ──▶ Amazon S3 / MinIO / B2 / GCS（任何 S3 相容儲存）
              ──▶ 另一個 Google Drive</code></pre>
     <p>檔案從 Drive 直接流向目的地。中間沒有任何伺服器——你的 Mac 是唯一的通道，憑證從不離開 macOS Keychain。這是 Ripplic 第一天就許下的承諾，雲端來源也不會打破它。</p>
-    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic pipeline 列表：Google Drive 來源的 pipeline 正以 15.5 MB/s 傳輸到 Cloudflare R2，旁邊是 S3、MinIO、Drive 目的地的 pipeline">
-    <p class="cap">第三條 pipeline 從 Google Drive 資料夾讀取、複製到 Cloudflare R2——正以 15.5 MB/s 傳輸中。每條 pipeline 各自獨立，慢的目的地永遠不會拖累其他條。</p>
+    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic pipeline 列表：Google Drive 來源的 pipeline 正以 15.5 MB/s 傳輸到 Amazon S3 bucket，旁邊是 S3、R2、MinIO、Drive 目的地的 pipeline">
+    <p class="cap">第三條 pipeline 從 Google Drive 資料夾讀取、複製到 AWS us-east-1 的 S3 bucket——正以 15.5 MB/s 傳輸中。每條 pipeline 各自獨立，慢的目的地永遠不會拖累其他條。</p>
 
     <h2>沒有伺服器，怎麼偵測變更</h2>
     <p>本機資料夾可以把事件 push 給 app，雲端不行——Google 的 push 通知需要一個公開的 HTTPS endpoint，等於要架伺服器。Ripplic 不架伺服器，所以用 Drive 提供的另一個原語：<code>changes.list</code> delta feed。</p>

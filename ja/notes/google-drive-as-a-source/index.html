@@ -84,8 +84,8 @@
              ──▶ Amazon S3 / MinIO / B2 / GCS（S3 互換ストレージすべて）
              ──▶ 別の Google Drive</code></pre>
     <p>ファイルは Drive から宛先へ直接流れます。間にサーバーは存在しません——あなたの Mac が唯一の経路で、認証情報は macOS のキーチェーンから一歩も外に出ません。これは Ripplic が初日から掲げてきた約束であり、クラウドソースでも曲げません。</p>
-    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic のパイプライン一覧：Google Drive ソースのパイプラインが 15.5 MB/s で Cloudflare R2 へ転送中。S3、MinIO、Drive 宛先のパイプラインも並ぶ">
-    <p class="cap">3 番目のパイプラインが Google Drive のフォルダから読み取り、Cloudflare R2 へレプリケーション中（15.5 MB/s）。各パイプラインは独立していて、遅い宛先が他を止めることはありません。</p>
+    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic のパイプライン一覧：Google Drive ソースのパイプラインが 15.5 MB/s で Amazon S3 バケットへ転送中。S3、R2、MinIO、Drive 宛先のパイプラインも並ぶ">
+    <p class="cap">3 番目のパイプラインが Google Drive のフォルダから読み取り、AWS us-east-1 の S3 バケットへレプリケーション中（15.5 MB/s）。各パイプラインは独立していて、遅い宛先が他を止めることはありません。</p>
 
     <h2>サーバーなしで変更を検知する</h2>
     <p>ローカルフォルダはイベントをアプリに push できますが、クラウドはできません。Google の push 通知には公開 HTTPS エンドポイント、つまりサーバーが必要だからです。Ripplic はサーバーを持たないので、Drive が提供するもう一つの仕組みを使います：<code>changes.list</code> デルタフィードです。</p>

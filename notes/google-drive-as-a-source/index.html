@@ -83,8 +83,8 @@
              ──▶ Amazon S3 / MinIO / B2 / GCS (any S3-compatible)
              ──▶ another Google Drive</code></pre>
     <p>Files flow from Drive directly to your destinations. There is no server in the middle — your Mac is the only conduit, and credentials never leave the macOS Keychain. That has been Ripplic's promise from day one, and cloud sources don't bend it.</p>
-    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic pipeline list: a Google Drive source pipeline mid-transfer to Cloudflare R2 at 15.5 MB/s, alongside S3, MinIO and Drive destination pipelines">
-    <p class="cap">The third pipeline reads from a Google Drive folder and replicates to Cloudflare R2 — mid-transfer at 15.5 MB/s. Each pipeline stays independent; a slow destination never blocks the others.</p>
+    <img src="/notes/google-drive-as-a-source/pipelines.png" alt="Ripplic pipeline list: a Google Drive source pipeline mid-transfer to an Amazon S3 bucket at 15.5 MB/s, alongside S3, R2, MinIO and Drive destination pipelines">
+    <p class="cap">The third pipeline reads from a Google Drive folder and replicates to an Amazon S3 bucket in us-east-1 — mid-transfer at 15.5 MB/s. Each pipeline stays independent; a slow destination never blocks the others.</p>
 
     <h2>Detecting changes without a server</h2>
     <p>A local folder can push events to the app. A cloud can't — Google's push notifications require a public HTTPS endpoint, which means running a server. Ripplic doesn't do servers, so it uses the other primitive Drive offers: the <code>changes.list</code> delta feed.</p>
