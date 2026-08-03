@@ -95,6 +95,11 @@
     <p>Ripplic's engine treats every change event as a <em>hint</em>: something worth verifying, never something to act on blindly. Each hinted path is checked against Drive's actual metadata and the pipeline's local index before any transfer starts. Dropped events, duplicated events, out-of-order events — all harmless. A periodic full comparison backstops everything, so correctness never depends on catching every event.</p>
     <p>This also gives clean answers for the messy cases: a file renamed in Drive hints both the old path (handled by your delete policy — flag-only by default, nothing is ever deleted without your say-so) and the new one. A <em>folder</em> rename shifts every path underneath it, so the engine falls back to a full re-scan of the tree — graceful degradation, not an error.</p>
 
+    <h2>What if your Mac was offline for a week?</h2>
+    <p>Say Ripplic is closed — or your Mac is asleep — while hundreds of files change in Drive. Catching up doesn't mean replaying history. On launch, every pipeline runs a full comparison first: each file's checksum and size against the pipeline's local index. Only what actually differs transfers, and a file edited a hundred times while you were away uploads exactly once — the final version.</p>
+    <p>Then the delta feed resumes from its saved cursor, and Google replays everything since. Most of it was already handled by the comparison — and that's fine, because duplicate hints are harmless by design. If the pause was so long that Google expired the cursor entirely, the source simply takes a fresh one and asks for another full pass. Graceful degradation, not an error.</p>
+    <p>One detail makes this crash-proof: the cursor only persists <em>after</em> its batch is fully processed. If the catch-up itself gets interrupted, the next launch resumes from the last completed position. Nothing is ever skipped.</p>
+
     <h2>Nothing downloads unless it actually changed</h2>
     <p>Drive reports an MD5 checksum and size with every file's metadata. Ripplic compares those against its index to decide what changed — no content ever downloads just to find out it was identical. When a file does need to move, it streams in bounded chunks, so a 20 GB video and a 2 KB note get the same, flat memory footprint.</p>
 
